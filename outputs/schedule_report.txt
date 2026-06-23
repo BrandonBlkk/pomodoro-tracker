@@ -1,0 +1,38 @@
+==============================================================================
+ TASK SCHEDULE REPORT
+ Student D - Task Prioritization & Scheduling Optimizer
+ Generated: 2026-06-23 08:25:01 GMT Daylight Time
+==============================================================================
+
+SUMMARY STATISTICS
+------------------------------------------------------------------------------
+Total tasks: 12
+Tasks scheduled: 4
+Tasks not scheduled: 8
+Total Pomodoros scheduled: 14
+Average priority score: 6.53
+Capacity used: 100.0% (14/14 Pomodoros)
+Priority captured: 40.0%
+
+SCHEDULED TASKS
+------------------------------------------------------------------------------
+#   Start             Task                         Score   Pom   Band
+------------------------------------------------------------------------------
+1   Tue 08:00         Math Exam Prep               7.95    6     HIGH
+2   Tue 11:00         Write Essay Draft            6.70    5     MEDIUM
+3   Tue 13:30         Submit Essay                 7.20    1     HIGH
+4   Tue 14:00         Group Project Meeting        4.25    2     MEDIUM
+
+PERFORMANCE METRICS
+------------------------------------------------------------------------------
+High priority tasks: 2 (50.0%)
+Medium priority tasks: 2 (50.0%)
+Low priority tasks: 0 (0.0%)
+Unscheduled tasks: Programming Assignment, Read Research Paper, Write Literature Notes, Design Database Schema, Build API Prototype, Practice Problems, Organize Notes, Update Portfolio
+
+RECOMMENDATIONS
+------------------------------------------------------------------------------
+Schedule high-priority work during the 09:00-11:00 focus window.
+Review unscheduled low-score tasks or increase available hours.
+Keep dependency tasks visible because they unlock downstream progress.
+==============================================================================

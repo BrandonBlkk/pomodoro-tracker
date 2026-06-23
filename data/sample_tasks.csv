@@ -1,0 +1,13 @@
+name,urgency,importance,estimated_pomodoros,dependencies,deadline,category
+Math Exam Prep,9,10,6,,2026-06-25,Academic
+Programming Assignment,8,9,4,,2026-06-24,Academic
+Read Research Paper,6,7,3,,2026-06-28,Study
+Write Literature Notes,5,6,2,Read Research Paper,2026-06-29,Study
+Design Database Schema,7,8,3,,2026-06-26,Project
+Build API Prototype,7,8,5,Design Database Schema,2026-06-27,Project
+Write Essay Draft,7,9,5,,2026-06-30,Academic
+Submit Essay,10,10,1,Write Essay Draft,2026-07-01,Academic
+Group Project Meeting,5,6,2,,2026-06-23,Collaboration
+Practice Problems,6,8,4,Math Exam Prep,2026-06-25,Study
+Organize Notes,2,3,1,,,Organization
+Update Portfolio,3,4,3,,,Personal
