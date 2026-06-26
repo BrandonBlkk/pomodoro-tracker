@@ -180,7 +180,7 @@ def save_schedule_report(
         with path.open("w", encoding="utf-8") as file:
             file.write("=" * 78 + "\n")
             file.write(" TASK SCHEDULE REPORT\n")
-            file.write(" Student D - Task Prioritization & Scheduling Optimizer\n")
+            file.write(" Task Prioritization & Scheduling Optimizer\n")
             file.write(f" Generated: {datetime.now().astimezone().strftime('%Y-%m-%d %H:%M:%S %Z')}\n")
             file.write("=" * 78 + "\n\n")
 

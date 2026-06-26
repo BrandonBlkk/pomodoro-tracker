@@ -98,15 +98,21 @@ source .venv/bin/activate
 
 ## Usage
 
-Run the complete demonstration:
+Run the scheduler using the default CSV file at `data/sample_tasks.csv`:
 
 ```bash
 python main.py
 ```
 
+Use your own task file and available hours:
+
+```bash
+python main.py data/my_tasks.csv --hours 5
+```
+
 This will:
 
-1. Create sample tasks
+1. Load tasks from CSV
 2. Score and rank priorities
 3. Optimize a 7-hour schedule
 4. Run a what-if urgent-task scenario
@@ -147,6 +153,15 @@ from src.utils import load_tasks_from_csv
 
 tasks = load_tasks_from_csv("data/sample_tasks.csv")
 ```
+
+CSV columns:
+
+```text
+name,urgency,importance,estimated_pomodoros,dependencies,deadline,category
+```
+
+Use ISO dates such as `2026-07-01`. For multiple dependencies in one cell,
+separate task names with semicolons, for example `Research;Draft`.
 
 ## Outputs
 

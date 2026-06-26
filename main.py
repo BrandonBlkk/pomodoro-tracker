@@ -1,17 +1,21 @@
 from __future__ import annotations
 
+import argparse
 import sys
 from datetime import datetime, timedelta
 from pathlib import Path
 
 sys.dont_write_bytecode = True
 
-from src.dependency_resolver import get_dependency_chain, resolve_dependencies
+from src.dependency_resolver import DependencyError, get_dependency_chain, resolve_dependencies
 from src.priority_scorer import PriorityScorer
 from src.schedule_optimizer import ScheduleOptimizer
 from src.task import Task
-from src.utils import export_to_json, save_schedule_report
+from src.utils import export_to_json, load_tasks_from_csv, save_schedule_report
 from src.visualizer import TaskVisualizer
+
+DEFAULT_TASKS_CSV = Path("data") / "sample_tasks.csv"
+DEFAULT_AVAILABLE_HOURS = 7.0
 
 def _configure_stdout() -> None:
     """Prefer UTF-8 console output for emoji-capable terminals."""
@@ -20,24 +24,52 @@ def _configure_stdout() -> None:
     except AttributeError:
         pass
 
-def create_sample_tasks() -> list[Task]:
-    """Create 12 sample tasks with varied urgency, effort, and dependencies."""
-    now = datetime.now().astimezone()
-    due = lambda days: now + timedelta(days=days)
-    return [
-        Task("Math Exam Prep", 9, 10, 6, deadline=due(3), category="Academic"),
-        Task("Programming Assignment", 8, 9, 4, deadline=due(2), category="Academic"),
-        Task("Read Research Paper", 6, 7, 3, deadline=due(6), category="Study"),
-        Task("Write Literature Notes", 5, 6, 2, ["Read Research Paper"], due(7), category="Study"),
-        Task("Design Database Schema", 7, 8, 3, deadline=due(4), category="Project"),
-        Task("Build API Prototype", 7, 8, 5, ["Design Database Schema"], due(5), category="Project"),
-        Task("Write Essay Draft", 7, 9, 5, deadline=due(8), category="Academic"),
-        Task("Submit Essay", 10, 10, 1, ["Write Essay Draft"], due(9), category="Academic"),
-        Task("Group Project Meeting", 5, 6, 2, deadline=due(1), category="Collaboration"),
-        Task("Practice Problems", 6, 8, 4, ["Math Exam Prep"], due(3), category="Study"),
-        Task("Organize Notes", 2, 3, 1, category="Organization"),
-        Task("Update Portfolio", 3, 4, 3, category="Personal"),
-    ]
+def _parse_available_hours(value: str) -> float:
+    """Parse CLI hours as a non-negative number."""
+    try:
+        hours = float(value)
+    except ValueError as exc:
+        raise argparse.ArgumentTypeError("hours must be a number.") from exc
+    if hours < 0:
+        raise argparse.ArgumentTypeError("hours cannot be negative.")
+    return hours
+
+def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
+    """Parse command-line options for the scheduler."""
+    parser = argparse.ArgumentParser(
+        description="Prioritize and schedule Pomodoro tasks from a CSV file."
+    )
+    parser.add_argument(
+        "csv_path",
+        nargs="?",
+        type=Path,
+        default=DEFAULT_TASKS_CSV,
+        help=f"Path to a tasks CSV file. Defaults to {DEFAULT_TASKS_CSV}.",
+    )
+    parser.add_argument(
+        "--hours",
+        type=_parse_available_hours,
+        default=DEFAULT_AVAILABLE_HOURS,
+        help=(
+            "Available working hours for the schedule. "
+            f"Defaults to {DEFAULT_AVAILABLE_HOURS:g}."
+        ),
+    )
+    return parser.parse_args(argv)
+
+def load_tasks(csv_path: Path) -> list[Task]:
+    """Load tasks from CSV and reject empty task files."""
+    tasks = load_tasks_from_csv(csv_path)
+    if not tasks:
+        raise ValueError(f"CSV file contains no tasks: {csv_path}")
+    return tasks
+
+def get_representative_dependency_chain(tasks: list[Task]) -> list[Task]:
+    """Return the longest available dependency chain for reporting."""
+    chains = [get_dependency_chain(task, tasks) for task in tasks if task.dependencies]
+    if not chains:
+        return []
+    return max(chains, key=len)
 
 def print_rankings(tasks: list[Task]) -> None:
     """Print the ranked priority list."""
@@ -63,23 +95,41 @@ def print_schedule(scheduled: list[Task]) -> None:
             f"P={task.priority_score:>5.2f} {band}"
         )
 
-def main() -> None:
+def main(argv: list[str] | None = None) -> None:
     """Run the full scoring, scheduling, what-if, visualization, and report demo."""
     _configure_stdout()
+    args = parse_args(argv)
 
     print("=" * 72)
     print("TASK PRIORITIZATION & SCHEDULING OPTIMIZER")
     print("=" * 72)
 
-    print("\nSTEP 1: Create sample tasks")
-    tasks = create_sample_tasks()
-    print(f"Loaded {len(tasks)} tasks across {len({task.category for task in tasks})} categories.")
+    print("\nSTEP 1: Load tasks from CSV")
+    try:
+        tasks = load_tasks(args.csv_path)
+    except (FileNotFoundError, OSError, TypeError, ValueError) as exc:
+        print(f"Error loading tasks: {exc}", file=sys.stderr)
+        raise SystemExit(1) from exc
+    print(
+        f"Loaded {len(tasks)} tasks from {args.csv_path} "
+        f"across {len({task.category for task in tasks})} categories."
+    )
 
     print("\nSTEP 2: Validate dependencies")
-    ordered = resolve_dependencies(tasks)
-    essay_chain = get_dependency_chain(next(task for task in tasks if task.name == "Submit Essay"), tasks)
+    try:
+        ordered = resolve_dependencies(tasks)
+        dependency_chain = get_representative_dependency_chain(tasks)
+    except DependencyError as exc:
+        print(f"Error validating dependencies: {exc}", file=sys.stderr)
+        raise SystemExit(1) from exc
     print(f"Topological order valid for {len(ordered)} tasks.")
-    print("Dependency chain for Submit Essay: " + " -> ".join(task.name for task in essay_chain))
+    if dependency_chain:
+        print(
+            f"Dependency chain for {dependency_chain[-1].name}: "
+            + " -> ".join(task.name for task in dependency_chain)
+        )
+    else:
+        print("No task dependencies found in this data set.")
 
     print("\nSTEP 3: Calculate weighted priorities")
     scorer = PriorityScorer()
@@ -87,11 +137,11 @@ def main() -> None:
     print_rankings(ranked)
 
     print("\nSTEP 4: Optimize constrained schedule")
-    available_hours = 7
+    available_hours = args.hours
     optimizer = ScheduleOptimizer(scorer)
     scheduled = optimizer.optimize_schedule(tasks, available_hours=available_hours)
     metrics = optimizer.last_metrics
-    print(f"Available time: {available_hours} hours ({metrics['capacity_pomodoros']} Pomodoros)")
+    print(f"Available time: {available_hours:g} hours ({metrics['capacity_pomodoros']} Pomodoros)")
     print_schedule(scheduled)
 
     print("\nSTEP 5: Performance and probability")
