@@ -15,17 +15,19 @@ from .task import Task
 
 _MPL_CONFIG_TEMP_DIR: tempfile.TemporaryDirectory[str] | None = None
 if "MPLCONFIGDIR" not in os.environ:
+    # Store Matplotlib cache files outside the project folder.
     _MPL_CONFIG_TEMP_DIR = tempfile.TemporaryDirectory(prefix="pomodoro_mpl_")
     os.environ["MPLCONFIGDIR"] = _MPL_CONFIG_TEMP_DIR.name
 
 
+# Agg lets the project save charts without opening a desktop window.
 matplotlib.use("Agg", force=False)
 
 class TaskVisualizer:
-    """Create professional charts for the scheduling optimizer."""
+    # Create charts for the scheduling optimizer.
 
     def __init__(self) -> None:
-        """Initialize chart colors and styling."""
+        # Set chart style and priority colors.
         try:
             plt.style.use("seaborn-v0_8-whitegrid")
         except OSError:
@@ -40,7 +42,7 @@ class TaskVisualizer:
 
     @staticmethod
     def _as_task_list(tasks: Iterable[Task]) -> list[Task]:
-        """Validate and return tasks as a list."""
+        # Validate and return tasks as a list.
         if tasks is None:
             raise TypeError("tasks cannot be None.")
         task_list = list(tasks)
@@ -50,7 +52,7 @@ class TaskVisualizer:
         return task_list
 
     def _priority_color(self, task: Task) -> str:
-        """Return the configured color for a task priority level."""
+        # Return the color for a task priority level.
         if task.priority_score >= 7:
             return self.colors["high"]
         if task.priority_score >= 4:
@@ -59,7 +61,7 @@ class TaskVisualizer:
 
     @staticmethod
     def _priority_label(score: float) -> str:
-        """Return the textual priority label for a score."""
+        # Return the text label for a priority score.
         if score >= 7:
             return "High"
         if score >= 4:
@@ -69,11 +71,8 @@ class TaskVisualizer:
     def create_gantt_chart(
         self, scheduled: Iterable[Task], start_hour: int = 8, end_hour: int = 22
     ) -> plt.Figure:
-        """Create a horizontal Gantt chart for the optimized daily schedule.
-
-        Bars are colored by priority: red for high, yellow for medium, and green
-        for low. The chart uses a time axis from 8 AM to 10 PM by default.
-        """
+        # Create a horizontal Gantt chart for the optimized daily schedule.
+        # Bars are colored by priority: high, medium, and low.
         tasks = self._as_task_list(scheduled)
         try:
             fig, ax = plt.subplots(figsize=(14, max(5, len(tasks) * 0.65)))
@@ -81,6 +80,7 @@ class TaskVisualizer:
             raise RuntimeError("Could not create Gantt chart figure.") from exc
 
         if not tasks:
+            # Empty schedules still produce a valid chart file.
             ax.text(0.5, 0.5, "No tasks scheduled", ha="center", va="center", fontsize=14)
             ax.set_axis_off()
             ax.set_title("Optimal Daily Schedule")
@@ -91,6 +91,7 @@ class TaskVisualizer:
         )
 
         for index, task in enumerate(tasks):
+            # Use the task start time when available, otherwise continue from the chart start.
             start = task.start_time or current_time
             if start.hour < start_hour or start.hour >= end_hour:
                 start = current_time
@@ -107,6 +108,7 @@ class TaskVisualizer:
                 linewidth=0.8,
             )
             label = f"{task.name}  P:{task.priority_score:.1f}"
+            # Short tasks place the label outside the bar so it stays readable.
             inside_bar = duration_hours >= 1.25
             text_color = "white" if inside_bar and task.priority_score >= 7 else "#212529"
             text_x = start_x + duration_hours / 2 if inside_bar else start_x + duration_hours + 0.08
@@ -143,11 +145,8 @@ class TaskVisualizer:
         return fig
 
     def create_productivity_heatmap(self, scheduled: Iterable[Task]) -> plt.Figure:
-        """Create a 7 day by 14 hour productivity heatmap.
-
-        Cell intensity is based on scheduled priority score. A task scheduled at
-        08:00, for example, contributes to the matching day/hour cell.
-        """
+        # Create a 7 day by 14 hour productivity heatmap.
+        # Cell intensity is based on the scheduled priority score.
         tasks = self._as_task_list(scheduled)
         try:
             fig, ax = plt.subplots(figsize=(11, 6))
@@ -156,6 +155,7 @@ class TaskVisualizer:
 
         days = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
         hours = list(range(8, 22))
+        # The grid stores one score for each day and hour.
         grid = np.zeros((len(days), len(hours)))
 
         for index, task in enumerate(tasks):
@@ -167,6 +167,7 @@ class TaskVisualizer:
                 grid[day_index, hour_index] += task.priority_score
 
         if grid.max() > 0:
+            # Normalize to 0..100 so the color scale is easy to read.
             grid = grid / grid.max() * 100
 
         image = ax.imshow(grid, cmap="YlOrRd", aspect="auto", vmin=0, vmax=100)
@@ -184,7 +185,7 @@ class TaskVisualizer:
         return fig
 
     def create_priority_distribution(self, tasks: Iterable[Task]) -> plt.Figure:
-        """Create a pie chart and bar chart of task priority distribution."""
+        # Create a pie chart and bar chart of task priority distribution.
         task_list = self._as_task_list(tasks)
         try:
             fig, (pie_ax, bar_ax) = plt.subplots(1, 2, figsize=(13, 5))
@@ -199,6 +200,7 @@ class TaskVisualizer:
             return fig
 
         counts = [
+            # Count tasks in the same priority bands used by the reports.
             sum(task.priority_score >= 7 for task in task_list),
             sum(4 <= task.priority_score < 7 for task in task_list),
             sum(task.priority_score < 4 for task in task_list),
@@ -221,6 +223,7 @@ class TaskVisualizer:
             pie_ax.set_title("Priority Bands")
 
         sorted_tasks = sorted(task_list, key=lambda task: task.priority_score)
+        # Long names are shortened so chart labels do not crowd the figure.
         names = [task.name[:24] for task in sorted_tasks]
         scores = [task.priority_score for task in sorted_tasks]
         bar_ax.barh(names, scores, color=[self._priority_color(task) for task in sorted_tasks])
@@ -235,7 +238,7 @@ class TaskVisualizer:
     def save_all_visualizations(
         self, scheduled: Iterable[Task], tasks: Iterable[Task], output_dir: str | Path = "outputs"
     ) -> dict[str, Path]:
-        """Generate and save all required visualizations as PNG files."""
+        # Generate and save all required visualizations as PNG files.
         output_path = Path(output_dir)
         try:
             output_path.mkdir(parents=True, exist_ok=True)
@@ -251,6 +254,7 @@ class TaskVisualizer:
         }
 
         figures = [
+            # Each figure is paired with the file path where it will be saved.
             (self.create_gantt_chart(scheduled_list), outputs["gantt"]),
             (self.create_productivity_heatmap(scheduled_list), outputs["heatmap"]),
             (self.create_priority_distribution(task_list), outputs["priority_distribution"]),
@@ -258,6 +262,7 @@ class TaskVisualizer:
 
         for figure, path in figures:
             try:
+                # dpi=150 gives clear images without making the files too large.
                 figure.savefig(path, dpi=150, bbox_inches="tight")
             except Exception as exc:  # pragma: no cover - defensive matplotlib guard
                 raise RuntimeError(f"Could not save visualization to {path}.") from exc

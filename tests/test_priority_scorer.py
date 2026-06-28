@@ -7,7 +7,7 @@ from src.priority_scorer import PriorityScorer
 from src.task import Task
 
 class TestPriorityScorer(unittest.TestCase):
-    """Validate weighted scoring and ranking behavior."""
+    # Validate weighted scoring and ranking behavior.
 
     def setUp(self) -> None:
         self.scorer = PriorityScorer()

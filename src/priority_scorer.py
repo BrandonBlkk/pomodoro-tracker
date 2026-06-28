@@ -1,12 +1,7 @@
-"""Weighted priority scoring for Pomodoro tasks.
-
-The scorer implements the linear algebra model from the coursework brief:
-
-    P = w^T * t
-
-where ``w = [w_U, w_I, w_E, w_D]`` and
-``t = [urgency, importance, estimated_pomodoros, dependency_depth]``.
-"""
+# Weighted priority scoring for Pomodoro tasks.
+# The main formula is P = w^T * t.
+# w means the weights, and t means the task values:
+# urgency, importance, estimated Pomodoros, and dependency depth.
 
 from __future__ import annotations
 
@@ -18,6 +13,8 @@ import numpy as np
 from .task import Task
 
 WEIGHT_KEYS = ("urgency", "importance", "effort", "dependency")
+
+# The default weights add to 1.0, so the final score stays easy to explain.
 DEFAULT_WEIGHTS = {
     "urgency": 0.35,
     "importance": 0.35,
@@ -27,33 +24,21 @@ DEFAULT_WEIGHTS = {
 
 
 class PriorityScorer:
-    """Calculate task priority using configurable weighted scoring.
-
-    The default model is:
-
-    ``P = 0.35U + 0.35I + 0.20E + 0.10D``
-
-    Weights are validated from scratch and must be numeric, non-negative, and
-    sum to ``1.0`` within floating-point tolerance.
-    """
+    # Calculate task priority using configurable weighted scoring.
+    # Default formula: P = 0.35(U) + 0.35(I) + 0.20(E) + 0.10(D).
+    # Weights must be numeric, non-negative, and add up to 1.0.
 
     def __init__(self, weights: Optional[dict[str, float]] = None) -> None:
-        """Create a scorer.
-
-        Args:
-            weights: Optional mapping containing exactly ``urgency``,
-                ``importance``, ``effort``, and ``dependency``.
-
-        Raises:
-            ValueError: If the weights are missing keys, contain unknown keys,
-                include negative values, or do not sum to ``1.0``.
-        """
+        # Create a scorer with either default weights or user-provided weights.
+        # Custom weights must contain urgency, importance, effort, and dependency.
+        # A copy is stored so the caller's original dictionary is never changed.
         self.weight_map = dict(DEFAULT_WEIGHTS if weights is None else weights)
         self.weights = self._validate_weights(self.weight_map)
 
     @staticmethod
     def _validate_weights(weight_map: dict[str, float]) -> np.ndarray:
-        """Validate and return weights in vector order ``[U, I, E, D]``."""
+        # Validate and return weights in vector order [U, I, E, D].
+        # Check the labels first so mistakes like "important" are reported clearly.
         missing = set(WEIGHT_KEYS) - set(weight_map)
         unknown = set(weight_map) - set(WEIGHT_KEYS)
         if missing:
@@ -64,12 +49,14 @@ class PriorityScorer:
         values: list[float] = []
         for key in WEIGHT_KEYS:
             value = weight_map[key]
+            # Booleans are blocked because True/False are not meaningful weights.
             if isinstance(value, bool) or not isinstance(value, Real):
                 raise TypeError(f"Weight '{key}' must be numeric.")
             if value < 0:
                 raise ValueError(f"Weight '{key}' must be non-negative.")
             values.append(float(value))
 
+        # Numpy stores the weights in the same order as the task vector [U, I, E, D].
         weights = np.array(values, dtype=float)
         total = float(np.sum(weights))
         if not np.isclose(total, 1.0):
@@ -78,13 +65,15 @@ class PriorityScorer:
 
     @staticmethod
     def _validate_task(task: Task) -> None:
-        """Validate that an object is a ``Task`` instance."""
+        # Validate that the object is a Task before scoring it.
+        # This keeps scoring errors friendly if a caller passes the wrong object.
         if not isinstance(task, Task):
             raise TypeError("Expected a Task instance.")
 
     @staticmethod
     def _dependency_depths(tasks: Iterable[Task]) -> dict[str, int]:
-        """Count how many known tasks depend on each task."""
+        # Count how many known tasks depend on each task.
+        # A task that unlocks more later work should receive a small priority boost.
         task_list = list(tasks)
         depths = {task.name: 0 for task in task_list}
         for task in task_list:
@@ -94,24 +83,16 @@ class PriorityScorer:
         return depths
 
     def calculate_priority(self, task: Task) -> float:
-        """Compute ``P = w^T * t`` using a NumPy dot product.
-
-        Args:
-            task: Task to score. Its existing ``dependency_depth`` is used.
-
-        Returns:
-            Weighted priority score as a float.
-        """
+        # Compute P = w^T * t using a NumPy dot product.
+        # The task's current dependency_depth is included in the vector.
         self._validate_task(task)
+        # This is the mathematical formula P = w^T * t implemented directly.
         return float(np.dot(self.weights, task.to_vector()))
 
     def calculate_priorities(self, tasks: Iterable[Task]) -> list[Task]:
-        """Score many tasks and attach ``priority_score`` to each task.
-
-        Batch scoring computes dependency depth as the number of downstream
-        tasks that depend on each task, then evaluates the weighted vector
-        model for every task.
-        """
+        # Score many tasks and attach priority_score to each task.
+        # Batch scoring also calculates dependency depth for all tasks.
+        # Convert once so the same task list is used for depth counting and scoring.
         task_list = list(tasks)
         depths = self._dependency_depths(task_list)
         for task in task_list:
@@ -121,6 +102,7 @@ class PriorityScorer:
         return task_list
 
     def get_ranked_tasks(self, tasks: Iterable[Task]) -> list[Task]:
-        """Return tasks sorted by descending priority score."""
+        # Return tasks sorted by descending priority score.
+        # Highest score first makes the terminal output and reports easy to scan.
         scored = self.calculate_priorities(tasks)
         return sorted(scored, key=lambda task: task.priority_score, reverse=True)

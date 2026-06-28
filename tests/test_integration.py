@@ -16,7 +16,7 @@ from src.visualizer import TaskVisualizer
 
 
 class TestIntegrationWorkflow(unittest.TestCase):
-    """Validate the complete data-scoring-scheduling-output workflow."""
+    # Validate the complete data-scoring-scheduling-output workflow.
 
     def test_end_to_end_workflow(self) -> None:
         tasks = [
