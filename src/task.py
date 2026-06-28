@@ -1,13 +1,6 @@
-"""Task data model for the Pomodoro scheduling optimizer.
-
-Each task is represented mathematically as a feature vector:
-
-    t = [U, I, E, D]
-
-where U is urgency, I is importance, E is estimated Pomodoros, and D is
-dependency depth. The vector is used by :class:`src.priority_scorer.PriorityScorer`
-to compute the weighted priority score ``P = w^T * t``.
-"""
+# Task data model for the Pomodoro scheduling optimizer.
+# Each task becomes a vector: [urgency, importance, effort, dependency depth].
+# The scorer uses that vector to calculate the weighted priority score.
 
 from __future__ import annotations
 
@@ -19,31 +12,14 @@ from typing import Iterable, Optional
 import numpy as np
 
 
+# Only these states are accepted so task progress stays consistent.
 VALID_STATUSES = {"pending", "in_progress", "completed", "abandoned"}
 
 
 @dataclass
 class Task:
-    """A single user task that can be scored and scheduled.
-
-    Args:
-        name: Unique human-readable task name.
-        urgency: Urgency score from 0 to 10.
-        importance: User-defined importance score from 1 to 10.
-        estimated_pomodoros: Number of Pomodoro sessions required.
-        dependencies: Names of tasks that must be scheduled first.
-        deadline: Optional deadline as a :class:`datetime`.
-        completed_pomodoros: Pomodoros already completed.
-        status: One of ``pending``, ``in_progress``, ``completed``, or
-            ``abandoned``.
-        category: Free-text task category.
-        priority_score: Weighted score assigned by the scorer.
-        start_time: Scheduled start time assigned by the optimizer.
-        dependency_depth: Number of downstream tasks depending on this task.
-
-    The ``dependency_depth`` field is computed automatically during batch
-    scoring. It defaults to zero so single-task scoring remains valid.
-    """
+    # A single task that can be scored and placed into a schedule.
+    # dependency_depth is calculated later when a full task list is scored.
 
     name: str
     urgency: int
@@ -59,11 +35,13 @@ class Task:
     dependency_depth: int = 0
 
     def __post_init__(self) -> None:
-        """Validate and normalize task fields after construction."""
+        # Validate and clean task fields after construction.
+        # The task name is the main identifier used by dependencies and reports.
         if not isinstance(self.name, str) or not self.name.strip():
             raise ValueError("Task name must be a non-empty string.")
         self.name = self.name.strip()
 
+        # These range checks catch bad data as soon as a Task is created.
         self._validate_int_range("urgency", self.urgency, 0, 10)
         self._validate_int_range("importance", self.importance, 1, 10)
         self._validate_int_range(
@@ -73,10 +51,12 @@ class Task:
         if self.completed_pomodoros > self.estimated_pomodoros:
             raise ValueError("completed_pomodoros cannot exceed estimated_pomodoros.")
 
+        # Dependencies are stored as clean unique task names.
         self.dependencies = self._normalize_dependencies(self.dependencies)
         if self.name in self.dependencies:
             raise ValueError(f"Task '{self.name}' cannot depend on itself.")
 
+        # A plain date is accepted and converted to a datetime for consistent maths.
         if isinstance(self.deadline, date) and not isinstance(self.deadline, datetime):
             self.deadline = datetime.combine(self.deadline, datetime.min.time())
         if self.deadline is not None and not isinstance(self.deadline, datetime):
@@ -86,6 +66,7 @@ class Task:
             allowed = ", ".join(sorted(VALID_STATUSES))
             raise ValueError(f"status must be one of: {allowed}.")
 
+        # Empty categories are grouped under General so reports never show blanks.
         if not isinstance(self.category, str) or not self.category.strip():
             self.category = "General"
         else:
@@ -99,7 +80,8 @@ class Task:
     def _validate_int_range(
         field_name: str, value: int, minimum: int, maximum: Optional[int]
     ) -> None:
-        """Validate that an integer field is within an inclusive range."""
+        # Validate that an integer field is inside the allowed range.
+        # Booleans are rejected because True and False are technically integers in Python.
         if isinstance(value, bool) or not isinstance(value, int):
             raise TypeError(f"{field_name} must be an integer.")
         if value < minimum:
@@ -109,7 +91,8 @@ class Task:
 
     @staticmethod
     def _normalize_dependencies(dependencies: Iterable[str]) -> list[str]:
-        """Return stripped dependency names without blanks or duplicates."""
+        # Return stripped dependency names without blanks or duplicates.
+        # Accept a single string or a list, then turn both into a clean list.
         if dependencies is None:
             return []
         if isinstance(dependencies, str):
@@ -117,6 +100,7 @@ class Task:
         normalized: list[str] = []
         seen: set[str] = set()
         for dependency in dependencies:
+            # Dependency names must be strings because they match Task.name values.
             if not isinstance(dependency, str):
                 raise TypeError("dependencies must contain task names as strings.")
             name = dependency.strip()
@@ -127,20 +111,14 @@ class Task:
 
     @property
     def remaining_pomodoros(self) -> int:
-        """Return the number of Pomodoros still required to finish the task."""
+        # Return the number of Pomodoros still required to finish the task.
+        # max() prevents completed work from ever producing a negative remainder.
         return max(0, self.estimated_pomodoros - self.completed_pomodoros)
 
     def to_vector(self, dependency_depth: Optional[int] = None) -> np.ndarray:
-        """Convert the task to ``t = [U, I, E, D]``.
-
-        Args:
-            dependency_depth: Optional override for D. Batch scoring supplies the
-                number of downstream dependents. If omitted, the task's stored
-                ``dependency_depth`` value is used.
-
-        Returns:
-            A NumPy vector of shape ``(4,)`` suitable for dot products.
-        """
+        # Convert the task to [urgency, importance, effort, dependency depth].
+        # This vector is what NumPy uses in the priority formula.
+        # This is the exact feature vector used by the priority formula.
         depth = self.dependency_depth if dependency_depth is None else dependency_depth
         self._validate_int_range("dependency_depth", depth, 0, None)
         return np.array(
@@ -149,18 +127,13 @@ class Task:
         )
 
     def get_deadline_days(self, now: Optional[datetime] = None) -> Optional[int]:
-        """Calculate whole calendar days until the deadline.
-
-        Args:
-            now: Optional current time, mainly useful for tests.
-
-        Returns:
-            Number of days until the deadline, ``0`` for overdue tasks, or
-            ``None`` when the task has no deadline.
-        """
+        # Calculate whole calendar days until the deadline.
+        # Overdue tasks return 0, and tasks with no deadline return None.
+        # No deadline means the scheduler should not apply a deadline boost.
         if self.deadline is None:
             return None
 
+        # Match timezone awareness where possible so date calculations are fair.
         if now is None:
             tz = self.deadline.tzinfo if self.deadline.tzinfo else None
             now = datetime.now(tz=tz)
@@ -170,30 +143,25 @@ class Task:
         return max(0, (self.deadline.date() - now.date()).days)
 
     def is_complete(self) -> bool:
-        """Return ``True`` when the task is complete."""
+        # Return True when the task is complete.
+        # A task is complete by status or because all Pomodoros are already done.
         return self.status == "completed" or self.remaining_pomodoros == 0
 
     def is_available(self, completed_task_names: Optional[Iterable[str]] = None) -> bool:
-        """Check whether the task can currently be scheduled.
-
-        Args:
-            completed_task_names: Optional names of dependencies that are already
-                completed or selected earlier in the schedule.
-
-        Returns:
-            ``True`` when the task is not complete/abandoned and all known
-            dependencies are satisfied. Without dependency context, only tasks
-            with no dependencies are considered available.
-        """
+        # Check whether the task can currently be scheduled.
+        # It must be active and all dependencies must already be completed.
+        # Completed and abandoned tasks should not be scheduled again.
         if self.is_complete() or self.status == "abandoned":
             return False
+        # Without context, only tasks with no prerequisites can be started.
         if completed_task_names is None:
             return not self.dependencies
         completed = {name.strip() for name in completed_task_names}
         return all(dependency in completed for dependency in self.dependencies)
 
     def __repr__(self) -> str:
-        """Return a concise representation useful in debugging and tests."""
+        # Return a concise representation useful in debugging and tests.
+        # The representation shows the fields most useful when a test fails.
         return (
             f"Task(name={self.name!r}, urgency={self.urgency}, "
             f"importance={self.importance}, pomodoros={self.estimated_pomodoros})"

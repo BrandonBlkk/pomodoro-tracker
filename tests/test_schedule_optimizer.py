@@ -9,7 +9,7 @@ from src.schedule_optimizer import ScheduleOptimizer
 from src.task import Task
 
 class TestScheduleOptimizer(unittest.TestCase):
-    """Validate scheduling constraints, overload behavior, and what-if analysis."""
+    # Validate scheduling constraints, overload behavior, and what-if analysis.
 
     def setUp(self) -> None:
         self.scorer = PriorityScorer()

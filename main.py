@@ -14,18 +14,21 @@ from src.task import Task
 from src.utils import export_to_json, load_tasks_from_csv, save_schedule_report
 from src.visualizer import TaskVisualizer
 
+# Hard-coded data are kept for testing.
 DEFAULT_TASKS_CSV = Path("data") / "sample_tasks.csv"
 DEFAULT_AVAILABLE_HOURS = 7.0
 
 def _configure_stdout() -> None:
-    """Prefer UTF-8 console output for emoji-capable terminals."""
+    # Windows terminals can otherwise print Unicode output badly, so this asks
+    # Python to use UTF-8 when the current runtime supports it.
     try:
         sys.stdout.reconfigure(encoding="utf-8")
     except AttributeError:
         pass
 
 def _parse_available_hours(value: str) -> float:
-    """Parse CLI hours as a non-negative number."""
+    # Parse CLI hours as a non-negative number.
+    # The schedule capacity is based on hours, so invalid input is stopped early.
     try:
         hours = float(value)
     except ValueError as exc:
@@ -35,7 +38,8 @@ def _parse_available_hours(value: str) -> float:
     return hours
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
-    """Parse command-line options for the scheduler."""
+    # Parse command-line options for the scheduler.
+    # argparse gives the user a friendly command-line help screen for free.
     parser = argparse.ArgumentParser(
         description="Prioritize and schedule Pomodoro tasks from a CSV file."
     )
@@ -58,21 +62,22 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     return parser.parse_args(argv)
 
 def load_tasks(csv_path: Path) -> list[Task]:
-    """Load tasks from CSV and reject empty task files."""
+    # Loading is kept separate from main() so file errors are easy to test.
     tasks = load_tasks_from_csv(csv_path)
     if not tasks:
         raise ValueError(f"CSV file contains no tasks: {csv_path}")
     return tasks
 
 def get_representative_dependency_chain(tasks: list[Task]) -> list[Task]:
-    """Return the longest available dependency chain for reporting."""
+    # Return the longest available dependency chain for reporting.
+    # A single clear chain is easier for users to read than printing every chain.
     chains = [get_dependency_chain(task, tasks) for task in tasks if task.dependencies]
     if not chains:
         return []
     return max(chains, key=len)
 
 def print_rankings(tasks: list[Task]) -> None:
-    """Print the ranked priority list."""
+    # Show the final score together with the inputs that created it.
     print("Priority rankings:")
     for index, task in enumerate(tasks, start=1):
         marker = "🏆" if index == 1 else "  "
@@ -84,7 +89,7 @@ def print_rankings(tasks: list[Task]) -> None:
         )
 
 def print_schedule(scheduled: list[Task]) -> None:
-    """Print the optimized schedule table."""
+    # The terminal schedule is a quick human-readable view before files are saved.
     print("Optimized schedule:")
     for task in scheduled:
         start = task.start_time.strftime("%a %H:%M") if task.start_time else "Unassigned"
@@ -95,8 +100,8 @@ def print_schedule(scheduled: list[Task]) -> None:
             f"P={task.priority_score:>5.2f} {band}"
         )
 
+# Main function to run
 def main(argv: list[str] | None = None) -> None:
-    """Run the full scoring, scheduling, what-if, visualization, and report demo."""
     _configure_stdout()
     args = parse_args(argv)
 
@@ -105,6 +110,7 @@ def main(argv: list[str] | None = None) -> None:
     print("=" * 72)
 
     print("\nSTEP 1: Load tasks from CSV")
+    # Load tasks from a CSV file and validate them.
     try:
         tasks = load_tasks(args.csv_path)
     except (FileNotFoundError, OSError, TypeError, ValueError) as exc:
@@ -116,6 +122,7 @@ def main(argv: list[str] | None = None) -> None:
     )
 
     print("\nSTEP 2: Validate dependencies")
+    # Check for cycles and chains of dependencies.
     try:
         ordered = resolve_dependencies(tasks)
         dependency_chain = get_representative_dependency_chain(tasks)
@@ -132,11 +139,13 @@ def main(argv: list[str] | None = None) -> None:
         print("No task dependencies found in this data set.")
 
     print("\nSTEP 3: Calculate weighted priorities")
+    # Calculate the weighted priority score for each task.
     scorer = PriorityScorer()
     ranked = scorer.get_ranked_tasks(tasks)
     print_rankings(ranked)
 
     print("\nSTEP 4: Optimize constrained schedule")
+    # Optimize the schedule subject to available hours.
     available_hours = args.hours
     optimizer = ScheduleOptimizer(scorer)
     scheduled = optimizer.optimize_schedule(tasks, available_hours=available_hours)
@@ -145,6 +154,7 @@ def main(argv: list[str] | None = None) -> None:
     print_schedule(scheduled)
 
     print("\nSTEP 5: Performance and probability")
+    # Show performance metrics and completion probability.
     prediction = optimizer.predict_completion_probability(scheduled, available_hours)
     low, high = prediction["confidence_interval"]
     print(f"Capacity used: {metrics['capacity_used_percent']:.1f}%")
@@ -156,6 +166,7 @@ def main(argv: list[str] | None = None) -> None:
     )
 
     print("\nSTEP 6: What-if analysis")
+    # Show what happens if a new task is added to the schedule.
     urgent_task = Task(
         "Urgent Supervisor Feedback",
         urgency=10,
@@ -172,6 +183,7 @@ def main(argv: list[str] | None = None) -> None:
     print(f"Updated schedule size: {len(updated)} tasks")
 
     print("\nSTEP 7: Generate visualizations and reports")
+    # Save visualizations and reports.
     output_dir = Path("outputs")
     visualizer = TaskVisualizer()
     image_paths = visualizer.save_all_visualizations(scheduled, tasks, output_dir)

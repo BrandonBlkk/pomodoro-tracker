@@ -1,12 +1,3 @@
-"""Dependency resolution utilities for task scheduling.
-
-Dependencies form a directed acyclic graph when valid. This module uses Kahn's
-algorithm to produce a topological order where each prerequisite appears before
-the tasks that depend on it.
-
-Time complexity: ``O(V + E)`` for ``V`` tasks and ``E`` dependency edges.
-"""
-
 from __future__ import annotations
 
 from collections import defaultdict, deque
@@ -14,16 +5,16 @@ from typing import Iterable
 
 from .task import Task
 
+# Exceptions
 class DependencyError(ValueError):
-    """Base class for dependency-related validation errors."""
+    pass
 
-
+# Specialized exceptions
 class DependencyCycleError(DependencyError):
-    """Raised when a circular dependency is detected."""
-
+    pass
 
 def _task_map(tasks: Iterable[Task]) -> dict[str, Task]:
-    """Build and validate a mapping from task names to tasks."""
+    # Build a lookup table from task name to Task object.
     mapping: dict[str, Task] = {}
     for task in tasks:
         if not isinstance(task, Task):
@@ -34,18 +25,8 @@ def _task_map(tasks: Iterable[Task]) -> dict[str, Task]:
     return mapping
 
 def resolve_dependencies(tasks: Iterable[Task]) -> list[Task]:
-    """Resolve task dependencies using Kahn's topological sort.
-
-    Args:
-        tasks: Tasks whose dependencies reference other tasks by name.
-
-    Returns:
-        A list ordered so every dependency appears before its dependents.
-
-    Raises:
-        DependencyError: If a dependency name is missing or duplicated.
-        DependencyCycleError: If a circular dependency exists.
-    """
+    # Resolve dependencies so every prerequisite appears before its dependent task.
+    # Missing dependency names and circular chains are reported with clear errors.
     task_list = list(tasks)
     task_by_name = _task_map(task_list)
 
@@ -81,7 +62,7 @@ def resolve_dependencies(tasks: Iterable[Task]) -> list[Task]:
     return ordered
 
 def has_cycle(tasks: Iterable[Task]) -> bool:
-    """Return ``True`` when tasks contain a circular dependency."""
+    # Return True when the task list contains a circular dependency.
     try:
         resolve_dependencies(tasks)
     except DependencyCycleError:
@@ -89,12 +70,8 @@ def has_cycle(tasks: Iterable[Task]) -> bool:
     return False
 
 def get_dependency_chain(task: Task, tasks: Iterable[Task]) -> list[Task]:
-    """Return the full dependency chain for ``task``.
-
-    The returned list is ordered deepest dependency first and includes ``task``
-    as the final element. Missing dependencies and cycles are reported with
-    clear exceptions.
-    """
+    # Return the dependency chain for one task, ending with the task itself.
+    # Missing dependencies and cycles are reported with clear errors.
     task_by_name = _task_map(tasks)
     if task.name not in task_by_name:
         task_by_name[task.name] = task
