@@ -144,9 +144,8 @@ class TaskVisualizer:
         fig.tight_layout()
         return fig
 
+    # Create a productivity heatmap for the optimized daily schedule.
     def create_productivity_heatmap(self, scheduled: Iterable[Task]) -> plt.Figure:
-        # Create a 7 day by 14 hour productivity heatmap.
-        # Cell intensity is based on the scheduled priority score.
         tasks = self._as_task_list(scheduled)
         try:
             fig, ax = plt.subplots(figsize=(11, 6))
