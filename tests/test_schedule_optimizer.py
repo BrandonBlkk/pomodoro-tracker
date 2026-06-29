@@ -9,7 +9,7 @@ from src.schedule_optimizer import ScheduleOptimizer
 from src.task import Task
 
 class TestScheduleOptimizer(unittest.TestCase):
-    # Validate scheduling constraints, overload behavior, and what-if analysis.
+    # Validate scheduling constraints and overload behavior.
 
     def setUp(self) -> None:
         self.scorer = PriorityScorer()
@@ -54,18 +54,6 @@ class TestScheduleOptimizer(unittest.TestCase):
 
         self.assertLessEqual(sum(task.estimated_pomodoros for task in scheduled), 4)
         self.assertGreater(len(self.optimizer.last_metrics["unscheduled_tasks"]), 0)
-
-    def test_what_if_analysis(self) -> None:
-        urgent = Task("Urgent Report", 10, 10, 3)
-
-        _, updated, metrics = self.optimizer.what_if_analysis(
-            self.tasks, urgent, available_hours=5
-        )
-
-        self.assertTrue(metrics["new_task_scheduled"])
-        self.assertIn("Urgent Report", {task.name for task in updated})
-        self.assertIn("tasks_added", metrics)
-        self.assertIn("tasks_removed", metrics)
 
     def test_completion_probability_bounds(self) -> None:
         scheduled = self.optimizer.optimize_schedule(self.tasks, available_hours=5)

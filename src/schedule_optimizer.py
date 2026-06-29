@@ -8,7 +8,6 @@
 
 from __future__ import annotations
 
-from dataclasses import replace
 from datetime import datetime, timedelta
 from math import exp, sqrt
 from numbers import Real
@@ -190,7 +189,7 @@ class ScheduleOptimizer:
         else:
             self._assign_default_start_times(scheduled)
 
-        # Metrics are saved for console output, reports, and what-if comparisons.
+        # Metrics are saved for console output and reports.
         self.last_metrics = self._build_metrics(scheduled, task_list, capacity)
         return scheduled
 
@@ -336,7 +335,7 @@ class ScheduleOptimizer:
     def _build_metrics(
         self, scheduled: list[Task], all_tasks: list[Task], capacity: int
     ) -> dict[str, object]:
-        # Build summary metrics for reports and what-if analysis.
+        # Build summary metrics for reports.
         # Metrics turn the raw schedule into useful feedback for the user.
         scheduled_names = {task.name for task in scheduled}
         scheduled_effort = sum(task.estimated_pomodoros for task in scheduled)
@@ -404,51 +403,3 @@ class ScheduleOptimizer:
                 "dependency_load": dependency_load,
             },
         }
-
-    def what_if_analysis(
-        self, tasks: Iterable[Task], new_task: Task, available_hours: Real
-    ) -> tuple[list[Task], list[Task], dict[str, object]]:
-        # Compare the original schedule with a schedule containing new_task.
-        # What-if analysis answers: "what changes if this urgent task is added?"
-        if not isinstance(new_task, Task):
-            raise TypeError("new_task must be a Task instance.")
-
-        # Copies prevent this comparison from changing the caller's original tasks.
-        source_tasks = self._as_task_list(tasks)
-        original_tasks = [
-            replace(task, dependencies=list(task.dependencies)) for task in source_tasks
-        ]
-        updated_tasks = [
-            replace(task, dependencies=list(task.dependencies)) for task in source_tasks
-        ]
-        new_task_copy = replace(new_task, dependencies=list(new_task.dependencies))
-
-        # Run the same optimizer twice so the comparison is fair.
-        original = self.optimize_schedule(original_tasks, available_hours)
-        original_metrics = dict(self.last_metrics)
-
-        updated = self.optimize_schedule(updated_tasks + [new_task_copy], available_hours)
-        updated_metrics = dict(self.last_metrics)
-
-        original_names = {task.name for task in original}
-        updated_names = {task.name for task in updated}
-
-        metrics = {
-            "tasks_added": sorted(updated_names - original_names),
-            "tasks_removed": sorted(original_names - updated_names),
-            "original_count": len(original),
-            "updated_count": len(updated),
-            "original_effort": sum(task.estimated_pomodoros for task in original),
-            "updated_effort": sum(task.estimated_pomodoros for task in updated),
-            "original_priority": original_metrics.get("total_priority", 0.0),
-            "updated_priority": updated_metrics.get("total_priority", 0.0),
-            "original_capacity_used_percent": original_metrics.get(
-                "capacity_used_percent", 0.0
-            ),
-            "updated_capacity_used_percent": updated_metrics.get(
-                "capacity_used_percent", 0.0
-            ),
-            "new_task_scheduled": new_task.name in updated_names,
-        }
-
-        return original, updated, metrics

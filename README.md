@@ -6,8 +6,7 @@ Production-ready coursework implementation for the Pomodoro Tracker application.
 
 This project prioritizes tasks using a weighted mathematical model and builds an
 optimized Pomodoro schedule under time and dependency constraints. It is designed
-for daily study planning, coursework management, and "what-if" analysis when
-urgent tasks appear.
+for daily study planning and coursework management.
 
 ## Features
 
@@ -15,7 +14,6 @@ urgent tasks appear.
 - Dependency validation and topological sorting with cycle detection
 - Greedy constrained optimization with local swap improvement
 - Hour-to-Pomodoro capacity conversion
-- What-if scenario comparison for new urgent tasks
 - Logistic completion probability estimate with confidence interval
 - CSV loading/saving, JSON export, and text schedule reports
 - Gantt chart, productivity heatmap, and priority distribution visualizations
@@ -148,8 +146,7 @@ This will:
 1. Load tasks from CSV
 2. Score and rank priorities
 3. Optimize the schedule using the requested hours, or 7 hours by default
-4. Run a what-if urgent-task scenario
-5. Save visualizations and reports in `outputs/`
+4. Save visualizations and reports in `outputs/`
 
 Programmatic example:
 
@@ -225,6 +222,6 @@ The tests cover:
 - Task validation and vector conversion
 - Weight validation and priority scoring
 - Dependency ordering and cycle detection
-- Overload behavior and what-if analysis
+- Overload behavior
 - CSV/report/JSON output
 - Visualization file generation
