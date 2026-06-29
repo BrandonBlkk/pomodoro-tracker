@@ -1,35 +1,47 @@
 ==============================================================================
  TASK SCHEDULE REPORT
  Task Prioritization & Scheduling Optimizer
- Generated: 2026-06-29 21:47:03 GMT Daylight Time
+ Generated: 2026-06-29 22:52:51 GMT Daylight Time
 ==============================================================================
 
 SUMMARY STATISTICS
 ------------------------------------------------------------------------------
-Total tasks: 2
-Tasks scheduled: 2
-Tasks not scheduled: 0
-Total Pomodoros scheduled: 6
-Average priority score: 6.95
-Capacity used: 30.0% (6/20 Pomodoros)
-Priority captured: 100.0%
+Total tasks: 30
+Tasks scheduled: 13
+Tasks not scheduled: 17
+Total Pomodoros scheduled: 40
+Average priority score: 5.98
+Capacity used: 100.0% (40/40 Pomodoros)
+Priority captured: 53.6%
 
 SCHEDULED TASKS
 ------------------------------------------------------------------------------
 #   Start             Task                         Score   Pom   Band
 ------------------------------------------------------------------------------
-1   Mon 08:00         Write Essay Draft            6.70    5     MEDIUM
-2   Mon 10:30         Submit Essay                 7.20    1     HIGH
+1   Mon 08:00         Write Essay Draft            6.80    5     MEDIUM
+2   Mon 10:30         Math Exam Prep               7.95    6     HIGH
+3   Mon 13:30         Design Database Schema       5.95    3     MEDIUM
+4   Mon 15:00         Build API Prototype          6.55    5     MEDIUM
+5   Mon 17:30         Read Research Paper          5.25    3     MEDIUM
+6   Mon 19:00         Write Unit Tests             5.25    3     MEDIUM
+7   Mon 20:30         Clean Up Codebase            4.20    3     MEDIUM
+8   Tue 08:00         Final Project Submission     7.50    2     HIGH
+9   Tue 09:00         Team Retrospective Meeting   5.30    2     MEDIUM
+10  Tue 10:00         Submit Essay                 7.20    1     HIGH
+11  Tue 10:30         Programming Assignment       6.75    4     MEDIUM
+12  Tue 12:30         Code Review Session          4.95    2     MEDIUM
+13  Tue 13:30         Email Professor Questions    4.05    1     MEDIUM
 
 PERFORMANCE METRICS
 ------------------------------------------------------------------------------
-High priority tasks: 1 (50.0%)
-Medium priority tasks: 1 (50.0%)
+High priority tasks: 3 (23.1%)
+Medium priority tasks: 10 (76.9%)
 Low priority tasks: 0 (0.0%)
-Unscheduled tasks: None
+Unscheduled tasks: Write Literature Notes, Group Project Meeting, Practice Problems, Organize Notes, Update Portfolio, Review Lecture Slides, Prepare Presentation Slides, Peer Feedback Exchange, Lab Report Writeup, Study Group Session, Revise Literature Notes, Backup Project Files, Read Textbook Chapter, Quiz Preparation, Plan Weekly Schedule, Gym Session, Grocery Shopping
 
 RECOMMENDATIONS
 ------------------------------------------------------------------------------
 Schedule high-priority work during the 09:00-11:00 focus window.
+Review unscheduled low-score tasks or increase available hours.
 Keep dependency tasks visible because they unlock downstream progress.
 ==============================================================================
