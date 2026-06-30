@@ -8,7 +8,7 @@
     "deadline": "2026-06-30T00:00:00",
     "category": "Academic",
     "priority_score": 6.8,
-    "start_time": "2026-06-29T08:00:00+01:00"
+    "start_time": "2026-06-30T08:00:00+01:00"
   },
   {
     "name": "Math Exam Prep",
@@ -19,7 +19,7 @@
     "deadline": "2026-06-25T00:00:00",
     "category": "Academic",
     "priority_score": 7.95,
-    "start_time": "2026-06-29T10:30:00+01:00"
+    "start_time": "2026-06-30T10:30:00+01:00"
   },
   {
     "name": "Design Database Schema",
@@ -30,7 +30,7 @@
     "deadline": "2026-06-26T00:00:00",
     "category": "Project",
     "priority_score": 5.95,
-    "start_time": "2026-06-29T13:30:00+01:00"
+    "start_time": "2026-06-30T13:30:00+01:00"
   },
   {
     "name": "Build API Prototype",
@@ -43,7 +43,7 @@
     "deadline": "2026-06-27T00:00:00",
     "category": "Project",
     "priority_score": 6.55,
-    "start_time": "2026-06-29T15:00:00+01:00"
+    "start_time": "2026-06-30T15:00:00+01:00"
   },
   {
     "name": "Read Research Paper",
@@ -54,7 +54,7 @@
     "deadline": "2026-06-28T00:00:00",
     "category": "Study",
     "priority_score": 5.25,
-    "start_time": "2026-06-29T17:30:00+01:00"
+    "start_time": "2026-06-30T17:30:00+01:00"
   },
   {
     "name": "Write Unit Tests",
@@ -67,7 +67,7 @@
     "deadline": "2026-07-03T00:00:00",
     "category": "Project",
     "priority_score": 5.25,
-    "start_time": "2026-06-29T19:00:00+01:00"
+    "start_time": "2026-06-30T19:00:00+01:00"
   },
   {
     "name": "Clean Up Codebase",
@@ -80,7 +80,7 @@
     "deadline": "2026-07-07T00:00:00",
     "category": "Project",
     "priority_score": 4.2,
-    "start_time": "2026-06-29T20:30:00+01:00"
+    "start_time": "2026-06-30T20:30:00+01:00"
   },
   {
     "name": "Final Project Submission",
@@ -93,44 +93,7 @@
     "deadline": "2026-07-08T00:00:00",
     "category": "Project",
     "priority_score": 7.5,
-    "start_time": "2026-06-30T08:00:00+01:00"
-  },
-  {
-    "name": "Team Retrospective Meeting",
-    "urgency": 4,
-    "importance": 10,
-    "estimated_pomodoros": 2,
-    "dependencies": [
-      "Final Project Submission"
-    ],
-    "deadline": "2026-07-09T00:00:00",
-    "category": "Collaboration",
-    "priority_score": 5.3,
-    "start_time": "2026-06-30T09:00:00+01:00"
-  },
-  {
-    "name": "Submit Essay",
-    "urgency": 10,
-    "importance": 10,
-    "estimated_pomodoros": 1,
-    "dependencies": [
-      "Write Essay Draft"
-    ],
-    "deadline": "2026-07-01T00:00:00",
-    "category": "Academic",
-    "priority_score": 7.2,
-    "start_time": "2026-06-30T10:00:00+01:00"
-  },
-  {
-    "name": "Programming Assignment",
-    "urgency": 8,
-    "importance": 9,
-    "estimated_pomodoros": 4,
-    "dependencies": [],
-    "deadline": "2026-06-24T00:00:00",
-    "category": "Academic",
-    "priority_score": 6.75,
-    "start_time": "2026-06-30T10:30:00+01:00"
+    "start_time": "2026-07-01T08:00:00+01:00"
   },
   {
     "name": "Code Review Session",
@@ -143,7 +106,44 @@
     "deadline": "2026-07-01T00:00:00",
     "category": "Project",
     "priority_score": 4.95,
-    "start_time": "2026-06-30T12:30:00+01:00"
+    "start_time": "2026-07-01T09:00:00+01:00"
+  },
+  {
+    "name": "Submit Essay",
+    "urgency": 10,
+    "importance": 10,
+    "estimated_pomodoros": 1,
+    "dependencies": [
+      "Write Essay Draft"
+    ],
+    "deadline": "2026-07-01T00:00:00",
+    "category": "Academic",
+    "priority_score": 7.2,
+    "start_time": "2026-07-01T10:00:00+01:00"
+  },
+  {
+    "name": "Programming Assignment",
+    "urgency": 8,
+    "importance": 9,
+    "estimated_pomodoros": 4,
+    "dependencies": [],
+    "deadline": "2026-06-24T00:00:00",
+    "category": "Academic",
+    "priority_score": 6.75,
+    "start_time": "2026-07-01T10:30:00+01:00"
+  },
+  {
+    "name": "Write Literature Notes",
+    "urgency": 5,
+    "importance": 6,
+    "estimated_pomodoros": 2,
+    "dependencies": [
+      "Read Research Paper"
+    ],
+    "deadline": "2026-06-29T00:00:00",
+    "category": "Study",
+    "priority_score": 4.35,
+    "start_time": "2026-07-01T12:30:00+01:00"
   },
   {
     "name": "Email Professor Questions",
@@ -154,6 +154,6 @@
     "deadline": "2026-06-30T00:00:00",
     "category": "Academic",
     "priority_score": 4.05,
-    "start_time": "2026-06-30T13:30:00+01:00"
+    "start_time": "2026-07-01T13:30:00+01:00"
   }
 ]

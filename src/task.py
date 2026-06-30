@@ -1,7 +1,3 @@
-# Task data model for the Pomodoro scheduling optimizer.
-# Each task becomes a vector: [urgency, importance, effort, dependency depth].
-# The scorer uses that vector to calculate the weighted priority score.
-
 from __future__ import annotations
 
 from dataclasses import dataclass, field

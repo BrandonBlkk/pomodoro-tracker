@@ -1,5 +1,3 @@
-# Matplotlib visualizations for task priorities and Pomodoro schedules.
-
 from __future__ import annotations
 
 import os
@@ -27,7 +25,7 @@ class TaskVisualizer:
     # Create charts for the scheduling optimizer.
 
     def __init__(self) -> None:
-        # Set chart style and priority colors.
+        # Set default chart style and priority colors.
         try:
             plt.style.use("seaborn-v0_8-whitegrid")
         except OSError:

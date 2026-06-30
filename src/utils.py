@@ -1,5 +1,3 @@
-# File I/O and reporting helpers for the task scheduler.
-
 from __future__ import annotations
 
 import csv

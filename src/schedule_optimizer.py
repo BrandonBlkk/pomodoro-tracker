@@ -1,11 +1,3 @@
-# Constrained schedule optimization for Pomodoro tasks.
-# The goal is to choose the best tasks while staying inside the time limit.
-# Maths idea:
-# Maximize sum(P_i * x_i)
-# Keep sum(E_i * x_i) <= H
-# A task can only be selected after its dependencies are selected.
-# Effort is measured in Pomodoros, and user capacity is entered as hours.
-
 from __future__ import annotations
 
 from datetime import datetime, timedelta
