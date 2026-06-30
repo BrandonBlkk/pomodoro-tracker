@@ -1,5 +1,3 @@
-# Unit tests for dependency-safe schedule optimization.
-
 from __future__ import annotations
 
 import unittest

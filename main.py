@@ -15,9 +15,11 @@ from src.visualizer import TaskVisualizer
 
 # Hard-coded data are kept for testing.
 DEFAULT_TASKS_CSV = Path("data") / "sample_tasks.csv"
+DEFAULT_WORKDAY_START_HOUR = 8
+DEFAULT_WORKDAY_END_HOUR = 22
 
+# Ensure the available hours are valid.
 def _parse_available_hours(value: str) -> float:
-    # The schedule capacity is based on hours, so invalid input is stopped early.
     try:
         hours = float(value)
     except ValueError as exc:
@@ -26,6 +28,21 @@ def _parse_available_hours(value: str) -> float:
         raise argparse.ArgumentTypeError("hours cannot be negative or zero.")
     return hours
 
+# Ensure the workday hours are valid.
+def _parse_workday_hour(value: str) -> int:
+    try:
+        hour = int(value)
+    except ValueError as exc:
+        raise argparse.ArgumentTypeError("hour must be a whole number.") from exc
+    if not 0 <= hour <= 24:
+        raise argparse.ArgumentTypeError("hour must be between 0 and 24.")
+    return hour
+
+# Ensure the start hour is before the end hour.
+def _validate_workday_hours(start_hour: int, end_hour: int) -> None:
+    if not start_hour < end_hour:
+        raise argparse.ArgumentTypeError("start hour must be before end hour.")
+
 # Get hours from the user through the command line.
 def _prompt_available_hours() -> float:
     while True:
@@ -33,6 +50,37 @@ def _prompt_available_hours() -> float:
             return _parse_available_hours(input("Enter your available hours to schedule: "))
         except argparse.ArgumentTypeError as exc:
             print(f"Invalid input: {exc}", file=sys.stderr)
+
+def _prompt_workday_hour(label: str, default: int) -> int:
+    while True:
+        text = input(f"{label} [{default}]: ").strip()
+        if not text:
+            return default
+        try:
+            return _parse_workday_hour(text)
+        except argparse.ArgumentTypeError as exc:
+            print(f"Invalid input: {exc}", file=sys.stderr)
+
+# Get workday hours from the user through the command line.
+def _prompt_workday_hours(start_hour: int | None, end_hour: int | None) -> tuple[int, int]:
+    while True:
+        start = (
+            start_hour
+            if start_hour is not None
+            else _prompt_workday_hour("Enter workday start hour", DEFAULT_WORKDAY_START_HOUR)
+        )
+        end = (
+            end_hour
+            if end_hour is not None
+            else _prompt_workday_hour("Enter workday end hour", DEFAULT_WORKDAY_END_HOUR)
+        )
+        try:
+            _validate_workday_hours(start, end)
+            return start, end
+        except argparse.ArgumentTypeError as exc:
+            print(f"Invalid input: {exc}", file=sys.stderr)
+            start_hour = None
+            end_hour = None
 
 # Parse command-line options for the scheduler.
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
@@ -56,7 +104,31 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
             "If omitted, the program asks for this value."
         ),
     )
-    return parser.parse_args(argv)
+    parser.add_argument(
+        "--start-hour",
+        type=_parse_workday_hour,
+        default=None,
+        help=(
+            "Workday start hour in 24-hour time. "
+            f"If omitted, the program asks for this value. Default: {DEFAULT_WORKDAY_START_HOUR}."
+        ),
+    )
+    parser.add_argument(
+        "--end-hour",
+        type=_parse_workday_hour,
+        default=None,
+        help=(
+            "Workday end hour in 24-hour time. "
+            f"If omitted, the program asks for this value. Default: {DEFAULT_WORKDAY_END_HOUR}."
+        ),
+    )
+    args = parser.parse_args(argv)
+    if args.start_hour is not None and args.end_hour is not None:
+        try:
+            _validate_workday_hours(args.start_hour, args.end_hour)
+        except argparse.ArgumentTypeError as exc:
+            parser.error(str(exc))
+    return args
 
 
 # Load tasks from a CSV file.
@@ -83,7 +155,11 @@ def _run_scheduler(args: argparse.Namespace) -> Path:
 
     # Optimize the schedule subject to available hours.
     scorer = PriorityScorer()
-    optimizer = ScheduleOptimizer(scorer)
+    optimizer = ScheduleOptimizer(
+        scorer,
+        workday_start_hour=args.start_hour,
+        workday_end_hour=args.end_hour,
+    )
     scheduled = optimizer.optimize_schedule(tasks, available_hours=args.hours)
 
     # Save visualizations and reports.
@@ -104,6 +180,10 @@ def main(argv: list[str] | None = None) -> None:
     args = parse_args(argv)
     if args.hours is None:
         args.hours = _prompt_available_hours()
+    args.start_hour, args.end_hour = _prompt_workday_hours(
+        args.start_hour,
+        args.end_hour,
+    )
     output_dir = _run_scheduler(args)
     print(f"Success: results saved in {output_dir} directory.")
 

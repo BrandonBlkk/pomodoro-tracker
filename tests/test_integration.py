@@ -1,5 +1,3 @@
-# End-to-end tests for the Pomodoro scheduling workflow.
-
 from __future__ import annotations
 
 import json
@@ -61,6 +59,7 @@ class TestIntegrationWorkflow(unittest.TestCase):
             self.assertGreater(json_path.stat().st_size, 0)
             self.assertIsInstance(json.loads(json_path.read_text(encoding="utf-8")), list)
 
+    # Validate that tasks can be loaded from a CSV file.
     def test_csv_missing_optional_fields(self) -> None:
         with tempfile.TemporaryDirectory() as tmpdir:
             path = Path(tmpdir) / "minimal.csv"

@@ -1,5 +1,3 @@
-# Unit tests for priority scoring.
-
 from __future__ import annotations
 
 import unittest

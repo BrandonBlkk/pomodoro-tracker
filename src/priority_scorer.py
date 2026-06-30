@@ -1,8 +1,3 @@
-# Weighted priority scoring for Pomodoro tasks.
-# The main formula is P = w^T * t.
-# w means the weights, and t means the task values:
-# urgency, importance, estimated Pomodoros, and dependency depth.
-
 from __future__ import annotations
 
 from numbers import Real
@@ -14,7 +9,7 @@ from .task import Task
 
 WEIGHT_KEYS = ("urgency", "importance", "effort", "dependency")
 
-# The default weights add to 1.0, so the final score stays easy to explain.
+# Default weights for urgency, importance, effort, and dependency.
 DEFAULT_WEIGHTS = {
     "urgency": 0.35,
     "importance": 0.35,
@@ -31,7 +26,6 @@ class PriorityScorer:
     def __init__(self, weights: Optional[dict[str, float]] = None) -> None:
         # Create a scorer with either default weights or user-provided weights.
         # Custom weights must contain urgency, importance, effort, and dependency.
-        # A copy is stored so the caller's original dictionary is never changed.
         self.weight_map = dict(DEFAULT_WEIGHTS if weights is None else weights)
         self.weights = self._validate_weights(self.weight_map)
 
@@ -49,7 +43,7 @@ class PriorityScorer:
         values: list[float] = []
         for key in WEIGHT_KEYS:
             value = weight_map[key]
-            # Booleans are blocked because True/False are not meaningful weights.
+            # Validate that weights are numeric, non-negative, and add up to 1.0.
             if isinstance(value, bool) or not isinstance(value, Real):
                 raise TypeError(f"Weight '{key}' must be numeric.")
             if value < 0:
@@ -83,10 +77,9 @@ class PriorityScorer:
         return depths
 
     def calculate_priority(self, task: Task) -> float:
-        # Compute P = w^T * t using a NumPy dot product.
-        # The task's current dependency_depth is included in the vector.
+        # Calculate the priority score for one task.
         self._validate_task(task)
-        # This is the mathematical formula P = w^T * t implemented directly.
+
         return float(np.dot(self.weights, task.to_vector()))
 
     def calculate_priorities(self, tasks: Iterable[Task]) -> list[Task]:

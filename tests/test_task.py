@@ -1,5 +1,3 @@
-# Unit tests for the Task data model.
-
 from __future__ import annotations
 
 import unittest
