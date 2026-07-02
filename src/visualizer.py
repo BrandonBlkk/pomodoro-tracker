@@ -57,15 +57,6 @@ class TaskVisualizer:
             return self.colors["medium"]
         return self.colors["low"]
 
-    @staticmethod
-    def _priority_label(score: float) -> str:
-        # Return the text label for a priority score.
-        if score >= 7:
-            return "High"
-        if score >= 4:
-            return "Medium"
-        return "Low"
-
     def create_gantt_chart(
         self, scheduled: Iterable[Task], start_hour: int = 8, end_hour: int = 22
     ) -> plt.Figure:
@@ -143,7 +134,9 @@ class TaskVisualizer:
         return fig
 
     # Create a productivity heatmap for the optimized daily schedule.
-    def create_productivity_heatmap(self, scheduled: Iterable[Task]) -> plt.Figure:
+    def create_productivity_heatmap(
+        self, scheduled: Iterable[Task], start_hour: int = 8, end_hour: int = 22
+    ) -> plt.Figure:
         tasks = self._as_task_list(scheduled)
         try:
             fig, ax = plt.subplots(figsize=(11, 6))
@@ -151,14 +144,14 @@ class TaskVisualizer:
             raise RuntimeError("Could not create heatmap figure.") from exc
 
         days = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
-        hours = list(range(8, 22))
+        hours = list(range(start_hour, end_hour))
         # The grid stores one score for each day and hour.
         grid = np.zeros((len(days), len(hours)))
 
         for index, task in enumerate(tasks):
             start = task.start_time
             day_index = start.weekday() if start else index % 7
-            hour = start.hour if start else 8 + (index % len(hours))
+            hour = start.hour if start else start_hour + (index % len(hours))
             if hour in hours:
                 hour_index = hours.index(hour)
                 grid[day_index, hour_index] += task.priority_score
@@ -233,7 +226,12 @@ class TaskVisualizer:
         return fig
 
     def save_all_visualizations(
-        self, scheduled: Iterable[Task], tasks: Iterable[Task], output_dir: str | Path = "outputs"
+        self,
+        scheduled: Iterable[Task],
+        tasks: Iterable[Task],
+        output_dir: str | Path = "outputs",
+        start_hour: int = 8,
+        end_hour: int = 22,
     ) -> dict[str, Path]:
         # Generate and save all required visualizations as PNG files.
         output_path = Path(output_dir)
@@ -252,8 +250,11 @@ class TaskVisualizer:
 
         figures = [
             # Each figure is paired with the file path where it will be saved.
-            (self.create_gantt_chart(scheduled_list), outputs["gantt"]),
-            (self.create_productivity_heatmap(scheduled_list), outputs["heatmap"]),
+            (self.create_gantt_chart(scheduled_list, start_hour, end_hour), outputs["gantt"]),
+            (
+                self.create_productivity_heatmap(scheduled_list, start_hour, end_hour),
+                outputs["heatmap"],
+            ),
             (self.create_priority_distribution(task_list), outputs["priority_distribution"]),
         ]
 

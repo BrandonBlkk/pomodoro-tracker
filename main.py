@@ -154,7 +154,12 @@ def _run_scheduler(args: argparse.Namespace) -> Path:
         raise SystemExit(1) from exc
 
     # Optimize the schedule subject to available hours.
-    scorer = PriorityScorer()
+    try:
+        scorer = PriorityScorer()
+    except (TypeError, ValueError) as exc:
+        print(f"Error configuring priority weights: {exc}", file=sys.stderr)
+        raise SystemExit(1) from exc
+
     optimizer = ScheduleOptimizer(
         scorer,
         workday_start_hour=args.start_hour,
@@ -164,7 +169,13 @@ def _run_scheduler(args: argparse.Namespace) -> Path:
 
     # Save visualizations and reports.
     output_dir = Path("outputs")
-    TaskVisualizer().save_all_visualizations(scheduled, tasks, output_dir)
+    TaskVisualizer().save_all_visualizations(
+        scheduled,
+        tasks,
+        output_dir,
+        start_hour=args.start_hour,
+        end_hour=args.end_hour,
+    )
     save_schedule_report(
         scheduled,
         tasks,

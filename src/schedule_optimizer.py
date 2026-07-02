@@ -24,10 +24,6 @@ class ScheduleOptimizer:
         # The optimizer depends on the scorer so every scheduling decision has a score.
         if not isinstance(scorer, PriorityScorer):
             raise TypeError("scorer must be a PriorityScorer instance.")
-        if pomodoros_per_hour <= 0:
-            raise ValueError("pomodoros_per_hour must be positive.")
-        if not 0 <= workday_start_hour < workday_end_hour <= 24:
-            raise ValueError("workday hours must satisfy 0 <= start < end <= 24.")
 
         self.scorer = scorer
         self.pomodoros_per_hour = pomodoros_per_hour
@@ -40,10 +36,6 @@ class ScheduleOptimizer:
     def _capacity_to_pomodoros(self, available_hours: Real) -> int:
         # Convert available hours to whole Pomodoro capacity.
         # Hours are user-friendly input; Pomodoros are the unit used by the algorithm.
-        if isinstance(available_hours, bool) or not isinstance(available_hours, Real):
-            raise TypeError("available_hours must be a non-negative number.")
-        if available_hours < 0:
-            raise ValueError("available_hours cannot be negative.")
         return int(float(available_hours) * self.pomodoros_per_hour)
 
     @staticmethod
@@ -314,8 +306,17 @@ class ScheduleOptimizer:
         end_hour = self.workday_end_hour
 
         for task in scheduled:
+            if current.hour < self.workday_start_hour:
+                current = current.replace(
+                    hour=self.workday_start_hour, minute=0, second=0, microsecond=0
+                )
             duration = timedelta(minutes=30 * task.estimated_pomodoros)
-            day_end = current.replace(hour=end_hour, minute=0, second=0, microsecond=0)
+            if end_hour == 24:
+                day_end = (current + timedelta(days=1)).replace(
+                    hour=0, minute=0, second=0, microsecond=0
+                )
+            else:
+                day_end = current.replace(hour=end_hour, minute=0, second=0, microsecond=0)
             # If a task would run past the day end, move it to tomorrow morning.
             if current + duration > day_end:
                 current = (current + timedelta(days=1)).replace(
