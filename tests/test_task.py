@@ -52,6 +52,5 @@ class TestTask(unittest.TestCase):
         with self.assertRaises(ValueError):
             Task("Self dependency", 5, 5, 1, dependencies=["Self dependency"])
 
-
 if __name__ == "__main__":
     unittest.main()

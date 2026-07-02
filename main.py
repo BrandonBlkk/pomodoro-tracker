@@ -10,7 +10,7 @@ from src.dependency_resolver import DependencyError, resolve_dependencies
 from src.priority_scorer import PriorityScorer
 from src.schedule_optimizer import ScheduleOptimizer
 from src.task import Task
-from src.utils import export_to_json, load_tasks_from_csv, save_schedule_report
+from src.utils import load_tasks_from_csv, save_schedule_report
 from src.visualizer import TaskVisualizer
 
 # Hard-coded data are kept for testing.
@@ -130,7 +130,6 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
             parser.error(str(exc))
     return args
 
-
 # Load tasks from a CSV file.
 def load_tasks(csv_path: Path) -> list[Task]:
     tasks = load_tasks_from_csv(csv_path)
@@ -154,7 +153,12 @@ def _run_scheduler(args: argparse.Namespace) -> Path:
         raise SystemExit(1) from exc
 
     # Optimize the schedule subject to available hours.
-    scorer = PriorityScorer()
+    try:
+        scorer = PriorityScorer()
+    except (TypeError, ValueError) as exc:
+        print(f"Error configuring priority weights: {exc}", file=sys.stderr)
+        raise SystemExit(1) from exc
+
     optimizer = ScheduleOptimizer(
         scorer,
         workday_start_hour=args.start_hour,
@@ -164,16 +168,20 @@ def _run_scheduler(args: argparse.Namespace) -> Path:
 
     # Save visualizations and reports.
     output_dir = Path("outputs")
-    TaskVisualizer().save_all_visualizations(scheduled, tasks, output_dir)
+    TaskVisualizer().save_all_visualizations(
+        scheduled,
+        tasks,
+        output_dir,
+        start_hour=args.start_hour,
+        end_hour=args.end_hour,
+    )
     save_schedule_report(
         scheduled,
         tasks,
         output_dir / "schedule_report.txt",
         optimizer.last_metrics,
     )
-    export_to_json(scheduled, output_dir / "schedule.json")
     return output_dir
-
 
 # Main function to run.
 def main(argv: list[str] | None = None) -> None:
@@ -186,7 +194,6 @@ def main(argv: list[str] | None = None) -> None:
     )
     output_dir = _run_scheduler(args)
     print(f"Success: results saved in {output_dir} directory.")
-
 
 if __name__ == "__main__":
     main()

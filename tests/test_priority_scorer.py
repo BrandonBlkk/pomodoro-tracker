@@ -56,6 +56,5 @@ class TestPriorityScorer(unittest.TestCase):
 
         self.assertEqual([task.name for task in ranked], ["High", "Medium", "Low"])
 
-
 if __name__ == "__main__":
     unittest.main()

@@ -62,6 +62,5 @@ class TestScheduleOptimizer(unittest.TestCase):
         self.assertLessEqual(prediction["probability"], 1.0)
         self.assertLessEqual(low, high)
 
-
 if __name__ == "__main__":
     unittest.main()
