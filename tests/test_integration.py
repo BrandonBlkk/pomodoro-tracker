@@ -11,7 +11,6 @@ from src.task import Task
 from src.utils import load_tasks_from_csv, save_schedule_report, save_tasks_to_csv
 from src.visualizer import TaskVisualizer
 
-
 class TestIntegrationWorkflow(unittest.TestCase):
     # Validate the complete data-scoring-scheduling-output workflow.
 
@@ -65,7 +64,6 @@ class TestIntegrationWorkflow(unittest.TestCase):
             self.assertEqual(tasks[0].urgency, 0)
             self.assertEqual(tasks[0].importance, 5)
             self.assertEqual(tasks[0].estimated_pomodoros, 1)
-
 
 if __name__ == "__main__":
     unittest.main()

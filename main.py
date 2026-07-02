@@ -130,7 +130,6 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
             parser.error(str(exc))
     return args
 
-
 # Load tasks from a CSV file.
 def load_tasks(csv_path: Path) -> list[Task]:
     tasks = load_tasks_from_csv(csv_path)
@@ -184,7 +183,6 @@ def _run_scheduler(args: argparse.Namespace) -> Path:
     )
     return output_dir
 
-
 # Main function to run.
 def main(argv: list[str] | None = None) -> None:
     args = parse_args(argv)
@@ -196,7 +194,6 @@ def main(argv: list[str] | None = None) -> None:
     )
     output_dir = _run_scheduler(args)
     print(f"Success: results saved in {output_dir} directory.")
-
 
 if __name__ == "__main__":
     main()

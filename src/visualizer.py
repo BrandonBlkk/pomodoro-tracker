@@ -17,7 +17,6 @@ if "MPLCONFIGDIR" not in os.environ:
     _MPL_CONFIG_TEMP_DIR = tempfile.TemporaryDirectory(prefix="pomodoro_mpl_")
     os.environ["MPLCONFIGDIR"] = _MPL_CONFIG_TEMP_DIR.name
 
-
 # Agg lets the project save charts without opening a desktop window.
 matplotlib.use("Agg", force=False)
 

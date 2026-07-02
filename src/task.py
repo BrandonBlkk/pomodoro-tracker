@@ -7,10 +7,8 @@ from typing import Iterable, Optional
 
 import numpy as np
 
-
 # Only these states are accepted so task progress stays consistent.
 VALID_STATUSES = {"pending", "in_progress", "completed", "abandoned"}
-
 
 @dataclass
 class Task:
