@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import json
 import tempfile
 import unittest
 from pathlib import Path
@@ -9,7 +8,7 @@ from src.dependency_resolver import get_dependency_chain, has_cycle, resolve_dep
 from src.priority_scorer import PriorityScorer
 from src.schedule_optimizer import ScheduleOptimizer
 from src.task import Task
-from src.utils import export_to_json, load_tasks_from_csv, save_schedule_report, save_tasks_to_csv
+from src.utils import load_tasks_from_csv, save_schedule_report, save_tasks_to_csv
 from src.visualizer import TaskVisualizer
 
 
@@ -40,24 +39,19 @@ class TestIntegrationWorkflow(unittest.TestCase):
             output_dir = Path(tmpdir)
             csv_path = output_dir / "tasks.csv"
             report_path = output_dir / "report.txt"
-            json_path = output_dir / "schedule.json"
 
             save_tasks_to_csv(tasks, csv_path)
             loaded = load_tasks_from_csv(csv_path)
             self.assertEqual(len(loaded), len(tasks))
 
             save_schedule_report(scheduled, tasks, report_path, optimizer.last_metrics)
-            export_to_json(scheduled, json_path)
             visual_paths = TaskVisualizer().save_all_visualizations(
                 scheduled, tasks, output_dir
             )
 
             self.assertTrue(report_path.exists())
-            self.assertTrue(json_path.exists())
             self.assertTrue(all(path.exists() for path in visual_paths.values()))
             self.assertGreater(report_path.stat().st_size, 0)
-            self.assertGreater(json_path.stat().st_size, 0)
-            self.assertIsInstance(json.loads(json_path.read_text(encoding="utf-8")), list)
 
     # Validate that tasks can be loaded from a CSV file.
     def test_csv_missing_optional_fields(self) -> None:

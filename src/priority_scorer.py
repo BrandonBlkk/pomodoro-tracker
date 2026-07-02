@@ -17,7 +17,6 @@ DEFAULT_WEIGHTS = {
     "dependency": 0.10,
 }
 
-
 class PriorityScorer:
     # Calculate task priority using configurable weighted scoring.
     # Default formula: P = 0.35(U) + 0.35(I) + 0.20(E) + 0.10(D).

@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import csv
-import json
 from datetime import datetime
 from pathlib import Path
 from typing import Iterable, Optional
@@ -252,31 +251,3 @@ def save_schedule_report(
     except OSError as exc:
         raise OSError(f"Could not write schedule report: {path}") from exc
 
-def export_to_json(scheduled: Iterable[Task], filepath: str | Path) -> None:
-    # Export scheduled tasks to JSON for downstream integration.
-    # JSON is useful if another tool or web app wants to reuse the schedule.
-    scheduled_list = _as_task_list(scheduled, "scheduled")
-    path = Path(filepath)
-    # Convert datetimes to ISO text because JSON cannot store datetime objects.
-    payload = [
-        {
-            "name": task.name,
-            "urgency": task.urgency,
-            "importance": task.importance,
-            "estimated_pomodoros": task.estimated_pomodoros,
-            "dependencies": task.dependencies,
-            "deadline": task.deadline.isoformat() if task.deadline else None,
-            "category": task.category,
-            "priority_score": round(task.priority_score, 4),
-            "start_time": task.start_time.isoformat() if task.start_time else None,
-        }
-        for task in scheduled_list
-    ]
-
-    try:
-        path.parent.mkdir(parents=True, exist_ok=True)
-        with path.open("w", encoding="utf-8") as file:
-            # indent=2 keeps the output readable for humans as well as machines.
-            json.dump(payload, file, indent=2, ensure_ascii=False)
-    except OSError as exc:
-        raise OSError(f"Could not write JSON file: {path}") from exc

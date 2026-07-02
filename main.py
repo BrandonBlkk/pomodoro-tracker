@@ -10,7 +10,7 @@ from src.dependency_resolver import DependencyError, resolve_dependencies
 from src.priority_scorer import PriorityScorer
 from src.schedule_optimizer import ScheduleOptimizer
 from src.task import Task
-from src.utils import export_to_json, load_tasks_from_csv, save_schedule_report
+from src.utils import load_tasks_from_csv, save_schedule_report
 from src.visualizer import TaskVisualizer
 
 # Hard-coded data are kept for testing.
@@ -182,7 +182,6 @@ def _run_scheduler(args: argparse.Namespace) -> Path:
         output_dir / "schedule_report.txt",
         optimizer.last_metrics,
     )
-    export_to_json(scheduled, output_dir / "schedule.json")
     return output_dir
 
 
